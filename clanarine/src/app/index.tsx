@@ -34,9 +34,9 @@ export default function HomeScreen() {
       <SafeAreaView style={styles.safeArea}>
         <ThemedView style={styles.heroSection}>
           <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
+         <ThemedText type="title" style={styles.title}>
+           Welcome to&nbsp;Expo
+         </ThemedText>
         </ThemedView>
 
         <ThemedText type="code" style={styles.code}>
@@ -51,6 +51,26 @@ export default function HomeScreen() {
           <HintRow title="Dev tools" hint={getDevMenuHint()} />
           <HintRow
             title="Fresh start"
+            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
+          />
+
+        <HintRow
+            title="Dje si raja"
+            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
+          />
+
+           <HintRow
+            title="Sta se radi kako je "
+            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
+          />
+
+          <HintRow
+            title="Sta se radi sta ima"
+            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
+          />
+
+          <HintRow
+            title="Sta se radi na estradi"
             hint={<ThemedText type="code">npm run reset-project</ThemedText>}
           />
         </ThemedView>
