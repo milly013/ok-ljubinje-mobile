@@ -1,32 +1,12 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
-
 import { Colors } from '@/constants/theme';
 
-export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
-  return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
-  );
+export default function AppTabs(){
+  return <NativeTabs backgroundColor={Colors.light.background} indicatorColor={Colors.light.backgroundElement} labelStyle={{selected:{color:Colors.light.text}}}>
+    <NativeTabs.Trigger name="index"><NativeTabs.Trigger.Label>Početna</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="house.fill" md="home" /></NativeTabs.Trigger>
+    <NativeTabs.Trigger name="members"><NativeTabs.Trigger.Label>Članovi</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="person.3.fill" md="groups" /></NativeTabs.Trigger>
+    <NativeTabs.Trigger name="payments"><NativeTabs.Trigger.Label>Uplate</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="creditcard.fill" md="payments" /></NativeTabs.Trigger>
+    <NativeTabs.Trigger name="trainings"><NativeTabs.Trigger.Label>Treninzi</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="figure.run" md="fitness_center" /></NativeTabs.Trigger>
+    <NativeTabs.Trigger name="reports"><NativeTabs.Trigger.Label>Izvještaji</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="chart.bar.fill" md="bar_chart" /></NativeTabs.Trigger>
+  </NativeTabs>;
 }

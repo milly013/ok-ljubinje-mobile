@@ -1,18 +1,20 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
-
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { SQLiteProvider } from 'expo-sqlite';
+import { useState } from 'react';
+import { StyleSheet, useColorScheme, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { initializeDatabase } from '@/lib/db';
 import AppTabs from '@/components/app-tabs';
+import { WelcomeScreen } from '@/components/welcome-screen';
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
+export default function RootLayout() {
+  const scheme = useColorScheme();
+  const [continued, setContinued] = useState(false);
+  return <SQLiteProvider databaseName="ljubinje-clanarine.db" onInit={initializeDatabase}>
+    <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <StatusBar style={continued ? (scheme === 'dark' ? 'light' : 'dark') : 'light'} />
       <AppTabs />
+      {!continued ? <View style={[StyleSheet.absoluteFill, { zIndex: 10 }]}><WelcomeScreen onContinue={() => setContinued(true)} /></View> : null}
     </ThemeProvider>
-  );
+  </SQLiteProvider>;
 }

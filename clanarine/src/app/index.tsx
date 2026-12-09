@@ -1,118 +1,19 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { Text, View } from 'react-native';
+import { Button, C, Card, Page, styles } from '@/components/ui';
+import { getMembers, getPayments, Member, monthKey, monthName, money, Payment } from '@/lib/db';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+export default function HomeScreen(){
+ const db=useSQLiteContext(); const [members,setMembers]=useState<Member[]>([]); const [payments,setPayments]=useState<Payment[]>([]);
+ const refresh=useCallback(async()=>{setMembers(await getMembers(db));setPayments(await getPayments(db,monthKey()));},[db]);
+ useFocusEffect(useCallback(()=>{refresh();},[refresh]));
+ const active=members.filter(m=>m.active); const paid=new Set(payments.map(p=>p.memberId)); const due=active.filter(m=>!paid.has(m.id)); const collected=payments.reduce((a,p)=>a+p.amount,0);
+ return <Page title="Dobro došli" sub="OK Ljubinje Bankom · pregled članarina" action={<View style={{backgroundColor:C.pale,borderRadius:12,padding:10}}><Text style={{fontSize:20}}>🏐</Text></View>}>
+  <Card style={{backgroundColor:C.green,borderColor:C.green,padding:20}}><Text style={{color:'#D8EAE0',fontSize:13,fontWeight:'600',textTransform:'capitalize'}}>{monthName(monthKey())}</Text><Text style={{fontSize:27,fontWeight:'800',color:'white',marginTop:5}}>{money(collected)}</Text><Text style={{color:'#D8EAE0',fontSize:13,marginTop:4}}>naplaćeno ovog mjeseca</Text><View style={{flexDirection:'row',gap:10,marginTop:18}}><View style={{flex:1,backgroundColor:'rgba(255,255,255,.12)',borderRadius:12,padding:12}}><Text style={{color:'#D8EAE0',fontSize:12}}>Plaćeno</Text><Text style={{color:'white',fontSize:20,fontWeight:'800',marginTop:3}}>{paid.size}<Text style={{fontSize:12,fontWeight:'500'}}> / {active.length}</Text></Text></View><View style={{flex:1,backgroundColor:'rgba(255,255,255,.12)',borderRadius:12,padding:12}}><Text style={{color:'#D8EAE0',fontSize:12}}>Duguje</Text><Text style={{color:'white',fontSize:20,fontWeight:'800',marginTop:3}}>{due.length}</Text></View></View></Card>
+  <View style={styles.row}><Text style={styles.section}>Brzi pristup</Text></View><View style={{flexDirection:'row',gap:10}}><View style={{flex:1}}><Button title="＋  Novi član" onPress={()=>router.push('/members')}/></View><View style={{flex:1}}><Button title="Evidentiraj uplatu" quiet onPress={()=>router.push('/payments')}/></View></View>
+  <Card><View style={styles.row}><Text style={styles.section}>Pregled članarine</Text><Text style={{color:C.muted,fontSize:12,textTransform:'capitalize'}}>{monthName(monthKey())}</Text></View><View style={styles.divider}/>{active.length===0?<Text style={styles.empty}>Dodajte prvog člana da počnete pratiti članarine.</Text>:<><View style={{flexDirection:'row',justifyContent:'space-between',paddingVertical:5}}><Text style={{color:C.muted}}>Uplaćeno</Text><Text style={{fontWeight:'700',color:C.green}}>{paid.size} članova</Text></View><View style={{flexDirection:'row',justifyContent:'space-between',paddingVertical:5}}><Text style={{color:C.muted}}>Čeka uplatu</Text><Text style={{fontWeight:'700',color:due.length?C.orange:C.green}}>{due.length} članova</Text></View></>}</Card>
+  {due.length>0&&<Card><Text style={styles.section}>Za podsjetnik</Text>{due.slice(0,4).map((m,i)=><View key={m.id}><View style={[styles.row,{paddingVertical:10}]}><View><Text style={{fontWeight:'700',color:C.ink}}>{m.firstName} {m.lastName}</Text><Text style={{fontSize:12,color:C.muted,marginTop:3}}>{m.category} · {m.year}</Text></View><Text style={{fontSize:12,color:C.orange,fontWeight:'700'}}>Nije plaćeno</Text></View>{i<Math.min(due.length,4)-1&&<View style={styles.divider}/>}</View>)}{due.length>4&&<Button title="Svi članovi" quiet onPress={()=>router.push('/members')}/>}</Card>}
+ </Page>
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-         <ThemedText type="title" style={styles.title}>
-           Welcome to&nbsp;Expo
-         </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-
-        <HintRow
-            title="Dje si raja"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-
-           <HintRow
-            title="Sta se radi kako je "
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-
-          <HintRow
-            title="Sta se radi sta ima"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-
-          <HintRow
-            title="Sta se radi na estradi"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
