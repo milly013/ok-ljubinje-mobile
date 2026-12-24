@@ -1,6 +1,7 @@
 import { useWindowDimensions, Image, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { C } from '@/components/ui';
+import { GoogleLoginButton } from '@/components/google-login-button';
 
 export function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
   const { width } = useWindowDimensions();
@@ -17,7 +18,8 @@ export function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
         <Image source={require('../../assets/images/club-logo.png')} resizeMode="contain" style={{ width: logoSize, height: logoSize }} accessibilityLabel="Grb Odbojkaškog kluba Ljubinje" />
       </View>
       <View style={s.footer}>
-        <Text style={s.caption}>Evidencija članova, uplata i treninga</Text>
+        <Text style={s.caption}>Timovi · takmičenja · novosti kluba</Text>
+        <GoogleLoginButton light />
         <Pressable onPress={onContinue} accessibilityRole="button" style={({ pressed }) => [s.button, pressed && s.pressed]}>
           <Text style={s.buttonText}>NASTAVI</Text>
           <Text style={s.arrow}>→</Text>

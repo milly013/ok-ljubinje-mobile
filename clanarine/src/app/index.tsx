@@ -1,19 +1,34 @@
-import { useCallback, useState } from 'react';
-import { useFocusEffect, router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+import { ClubContentList } from '@/components/club-content-list';
 import { Button, C, Card, Page, styles } from '@/components/ui';
-import { getMembers, getPayments, Member, monthKey, monthName, money, Payment } from '@/lib/db';
+import { useClubFeed } from '@/hooks/use-club-feed';
 
-export default function HomeScreen(){
- const db=useSQLiteContext(); const [members,setMembers]=useState<Member[]>([]); const [payments,setPayments]=useState<Payment[]>([]);
- const refresh=useCallback(async()=>{setMembers(await getMembers(db));setPayments(await getPayments(db,monthKey()));},[db]);
- useFocusEffect(useCallback(()=>{refresh();},[refresh]));
- const active=members.filter(m=>m.active); const paid=new Set(payments.map(p=>p.memberId)); const due=active.filter(m=>!paid.has(m.id)); const collected=payments.reduce((a,p)=>a+p.amount,0);
- return <Page title="Dobro došli" sub="OK Ljubinje Bankom · pregled članarina" action={<View style={{backgroundColor:C.pale,borderRadius:12,padding:10}}><Text style={{fontSize:20}}>🏐</Text></View>}>
-  <Card style={{backgroundColor:C.green,borderColor:C.green,padding:20}}><Text style={{color:'#D8EAE0',fontSize:13,fontWeight:'600',textTransform:'capitalize'}}>{monthName(monthKey())}</Text><Text style={{fontSize:27,fontWeight:'800',color:'white',marginTop:5}}>{money(collected)}</Text><Text style={{color:'#D8EAE0',fontSize:13,marginTop:4}}>naplaćeno ovog mjeseca</Text><View style={{flexDirection:'row',gap:10,marginTop:18}}><View style={{flex:1,backgroundColor:'rgba(255,255,255,.12)',borderRadius:12,padding:12}}><Text style={{color:'#D8EAE0',fontSize:12}}>Plaćeno</Text><Text style={{color:'white',fontSize:20,fontWeight:'800',marginTop:3}}>{paid.size}<Text style={{fontSize:12,fontWeight:'500'}}> / {active.length}</Text></Text></View><View style={{flex:1,backgroundColor:'rgba(255,255,255,.12)',borderRadius:12,padding:12}}><Text style={{color:'#D8EAE0',fontSize:12}}>Duguje</Text><Text style={{color:'white',fontSize:20,fontWeight:'800',marginTop:3}}>{due.length}</Text></View></View></Card>
-  <View style={styles.row}><Text style={styles.section}>Brzi pristup</Text></View><View style={{flexDirection:'row',gap:10}}><View style={{flex:1}}><Button title="＋  Novi član" onPress={()=>router.push('/members')}/></View><View style={{flex:1}}><Button title="Evidentiraj uplatu" quiet onPress={()=>router.push('/payments')}/></View></View>
-  <Card><View style={styles.row}><Text style={styles.section}>Pregled članarine</Text><Text style={{color:C.muted,fontSize:12,textTransform:'capitalize'}}>{monthName(monthKey())}</Text></View><View style={styles.divider}/>{active.length===0?<Text style={styles.empty}>Dodajte prvog člana da počnete pratiti članarine.</Text>:<><View style={{flexDirection:'row',justifyContent:'space-between',paddingVertical:5}}><Text style={{color:C.muted}}>Uplaćeno</Text><Text style={{fontWeight:'700',color:C.green}}>{paid.size} članova</Text></View><View style={{flexDirection:'row',justifyContent:'space-between',paddingVertical:5}}><Text style={{color:C.muted}}>Čeka uplatu</Text><Text style={{fontWeight:'700',color:due.length?C.orange:C.green}}>{due.length} članova</Text></View></>}</Card>
-  {due.length>0&&<Card><Text style={styles.section}>Za podsjetnik</Text>{due.slice(0,4).map((m,i)=><View key={m.id}><View style={[styles.row,{paddingVertical:10}]}><View><Text style={{fontWeight:'700',color:C.ink}}>{m.firstName} {m.lastName}</Text><Text style={{fontSize:12,color:C.muted,marginTop:3}}>{m.category} · {m.year}</Text></View><Text style={{fontSize:12,color:C.orange,fontWeight:'700'}}>Nije plaćeno</Text></View>{i<Math.min(due.length,4)-1&&<View style={styles.divider}/>}</View>)}{due.length>4&&<Button title="Svi članovi" quiet onPress={()=>router.push('/members')}/>}</Card>}
- </Page>
+const sections = [
+  { title: 'Timovi', path: '/teams', icon: '🏐', sub: 'Muške i ženske ekipe' },
+  { title: 'Takmičenja', path: '/competitions', icon: '🏆', sub: 'Seniori i seniorke' },
+  { title: 'Novosti', path: '/news', icon: '📰', sub: 'Vijesti iz kluba' },
+  { title: 'Klub i galerija', path: '/club', icon: '📷', sub: 'O klubu i fotografije' },
+] as const;
+
+export default function HomeScreen() {
+  const news = useClubFeed('news', [['published', true]]);
+  const matches = useClubFeed('matches');
+  const teams = useClubFeed('tams');
+  const standings = useClubFeed('standings');
+  return <Page title="OK Ljubinje Bankom" sub="Zvanične informacije kluba">
+    <Card style={{ backgroundColor: '#15171B', borderColor: C.line, padding: 20 }}>
+      <Text style={{ color: C.green, fontSize: 11, fontWeight: '900', letterSpacing: 2 }}>ODBOJKAŠKI KLUB</Text>
+      <Text style={{ color: 'white', fontSize: 28, fontWeight: '900', marginTop: 8 }}>LJUBINJE</Text>
+      <Text style={{ color: C.muted, fontSize: 14, lineHeight: 21, marginTop: 7 }}>Tim. Takmičenje. Zajedništvo.</Text>
+      <View style={{ marginTop: 16 }}><Button title="O klubu" quiet onPress={() => router.push('/club')} /></View>
+    </Card>
+    <ClubContentList title="Utakmice" feed={{ ...matches, items: matches.items.slice(0, 3) }} kind="match" />
+    <ClubContentList title="Tim" feed={{ ...teams, items: teams.items.slice(0, 4) }} kind="team" />
+    <ClubContentList title="Novosti" feed={{ ...news, items: news.items.slice(0, 3) }} kind="news" />
+    <ClubContentList title="Tabela · Liga seniori" feed={{ ...standings, items: standings.items.slice(0, 5) }} kind="standing" />
+    <View style={{ gap: 10 }}>{sections.map((section) => <Pressable key={section.path} onPress={() => router.push(section.path)} style={({ pressed }) => [styles.card, styles.row, { padding: 16, opacity: pressed ? 0.8 : 1 }]}>
+      <Text style={{ fontSize: 26 }}>{section.icon}</Text><View style={{ flex: 1 }}><Text style={styles.section}>{section.title}</Text><Text style={{ color: C.muted, fontSize: 12, marginTop: 3 }}>{section.sub}</Text></View><Text style={{ color: C.green, fontSize: 20 }}>›</Text>
+    </Pressable>)}</View>
+  </Page>;
 }
