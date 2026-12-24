@@ -57,7 +57,10 @@ function GalleryTile({ item, kind, onPress }: { item: ClubDocument; kind: 'team'
   const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase('bs-BA')).join('');
   const link = value(item, ['url', 'link']);
   return <Pressable onPress={onPress ?? (() => { if (link.startsWith('http')) void Linking.openURL(link); })} style={s.tile}>
-    {imageUrl ? <Image source={{ uri: imageUrl }} resizeMode="cover" style={s.photo} /> : <View style={[s.photo, s.photoPlaceholder]}><Text style={s.initials}>{initials || 'OK'}</Text></View>}
+    <View style={s.photoFrame}>
+      {imageUrl ? <Image source={{ uri: imageUrl }} resizeMode="cover" style={s.photo} /> : <View style={[s.photo, s.photoPlaceholder]}><Text style={s.initials}>{initials || 'OK'}</Text></View>}
+      <View pointerEvents="none" style={s.leftCut} /><View pointerEvents="none" style={s.rightCut} />
+    </View>
     <View style={s.tileInfo}><Text numberOfLines={2} style={[s.tileTitle, !isPlayer && s.uppercase]}>{name}</Text>{meta ? <Text numberOfLines={1} style={s.tileMeta}>{meta}</Text> : null}{shirt ? <Text style={s.tileMeta}>#{shirt}</Text> : null}</View>
   </Pressable>;
 }
@@ -121,8 +124,11 @@ const s = {
   divider: { height: 1, backgroundColor: C.line, marginVertical: 12 },
   empty: { color: C.muted, fontSize: 13, textAlign: 'center' as const, paddingVertical: 18 },
   gallery: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 10 },
-  tile: { width: '48%' as const, borderRadius: 10, overflow: 'hidden' as const, backgroundColor: '#111317', borderWidth: 1, borderColor: C.line },
+  tile: { width: '48%' as const, borderRadius: 7, overflow: 'hidden' as const, backgroundColor: '#111317', borderWidth: 1, borderColor: C.line },
+  photoFrame: { position: 'relative' as const, width: '100%' as const, height: 150, overflow: 'hidden' as const, backgroundColor: '#111317' },
   photo: { width: '100%' as const, height: 150, backgroundColor: '#22252B' },
+  leftCut: { position: 'absolute' as const, top: 0, bottom: 0, left: -12, width: 24, backgroundColor: '#111317', transform: [{ skewX: '-5deg' }] },
+  rightCut: { position: 'absolute' as const, top: 0, bottom: 0, right: -12, width: 24, backgroundColor: '#111317', transform: [{ skewX: '5deg' }] },
   photoPlaceholder: { alignItems: 'center' as const, justifyContent: 'center' as const },
   initials: { color: '#F0F0F2', fontSize: 30, fontWeight: '900' as const, letterSpacing: 2 },
   tileInfo: { padding: 11, minHeight: 59 },
