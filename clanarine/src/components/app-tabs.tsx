@@ -1,12 +1,47 @@
-import { NativeTabs } from 'expo-router/native-tabs';
-import { Colors } from '@/constants/theme';
+import { Tabs } from 'expo-router';
+import { Image, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { FrameSizeProvider } from 'expo-router/build/react-navigation/elements/useFrameSize.js';
 
-export default function AppTabs(){
-  return <NativeTabs backgroundColor={Colors.dark.background} indicatorColor={Colors.dark.backgroundElement} labelStyle={{selected:{color:'#FFFFFF'}}}>
-    <NativeTabs.Trigger name="index"><NativeTabs.Trigger.Label>Početna</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="house.fill" md="home" /></NativeTabs.Trigger>
-    <NativeTabs.Trigger name="teams"><NativeTabs.Trigger.Label>Timovi</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="person.3.fill" md="groups" /></NativeTabs.Trigger>
-    <NativeTabs.Trigger name="competitions"><NativeTabs.Trigger.Label>Takmičenja</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="trophy.fill" md="emoji_events" /></NativeTabs.Trigger>
-    <NativeTabs.Trigger name="news"><NativeTabs.Trigger.Label>Novosti</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="newspaper.fill" md="feed" /></NativeTabs.Trigger>
-    <NativeTabs.Trigger name="club"><NativeTabs.Trigger.Label>Klub</NativeTabs.Trigger.Label><NativeTabs.Trigger.Icon sf="volleyball.fill" md="sports_volleyball" /></NativeTabs.Trigger>
-  </NativeTabs>;
+export default function AppTabs() {
+  return <Tabs screenOptions={{
+    headerShown: false,
+    tabBarStyle: { backgroundColor: '#061A3A',
+      overflow: 'visible' },
+  }}>
+    <Tabs.Screen name="competitions" options={{ title: 'Takmičenja',
+      tabBarIcon:({ color, size}) => (
+        <Ionicons name="trophy" 
+          size={size} color={color}  />
+      ),
+     }} />
+
+    <Tabs.Screen name="teams" 
+    options={{ title: 'Timovi', 
+    tabBarIcon:({ color, size}) => (
+    <Ionicons name="people" 
+      size={size} color={color}  />
+      ), 
+    }} />
+    <Tabs.Screen name="index" options={{ title: "",
+      tabBarIcon: () => (
+        <Image source={require('../../assets/images/headerLogo.png')}
+          resizeMode="contain"
+          style={{ width: 58, height: 58,
+            transform: [{ translateY: -12 }] }} />
+      ),
+    }} />
+    <Tabs.Screen name="news" options={{ title: 'Novosti',
+      tabBarIcon:({ color, size}) => (
+        <Ionicons name="newspaper" 
+          size={size} color={color}  />
+      ),  
+     }} />
+    <Tabs.Screen name="club" options={{ title: 'Klub',
+      tabBarIcon:({ color, size}) => (
+        <Ionicons name="information-circle" 
+          size={size} color={color}  />
+      ),
+     }} />
+  </Tabs>;
 }
