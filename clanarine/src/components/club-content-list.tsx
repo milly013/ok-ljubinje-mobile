@@ -42,7 +42,7 @@ function MatchCard({ item }: { item: ClubDocument }) {
   const right = isHome ? opponent : 'OK Ljubinje';
   const score = item.homeScore != null && item.awayScore != null ? `${item.homeScore} : ${item.awayScore}` : 'VS';
   return <View style={s.match}>
-    <View style={s.matchTop}><Text style={s.competition}>{value(item, ['competition'], 'Takmičenje').toLocaleUpperCase('bs-BA')}</Text><View style={[s.status, isUpcoming ? s.upcoming : s.finished]}><Text style={[s.statusText, isUpcoming ? { color: C.green } : { color: C.muted }]}>{isUpcoming ? 'PREDSTOJI' : 'ODIGRANO'}</Text></View></View>
+    <View style={s.matchTop}><Text style={s.competition}>{value(item, ['competition'], 'Takmičenje').toLocaleUpperCase('bs-BA')}</Text><View style={[s.status, isUpcoming ? s.upcoming : s.finished]}><Text style={[s.statusText, isUpcoming ? { color: C.onDark } : { color: C.muted }]}>{isUpcoming ? 'PREDSTOJI' : 'ODIGRANO'}</Text></View></View>
     <View style={s.teams}><Text numberOfLines={2} style={[s.teamName, isHome && s.ourTeam]}>{left}</Text><Text style={s.score}>{score}</Text><Text numberOfLines={2} style={[s.teamName, !isHome && s.ourTeam]}>{right}</Text></View>
     <View style={s.matchBottom}><Text style={s.matchMeta}>{matchTime(item)}</Text>{value(item, ['location']) ? <Text numberOfLines={1} style={s.matchMeta}>{value(item, ['location'])}</Text> : null}</View>
   </View>;
@@ -90,7 +90,7 @@ function FullScreenGallery({ items, initialIndex, onClose }: { items: ClubDocume
   </Modal>;
 }
 
-export function ClubContentList({ title, feed, kind }: { title: string; feed: ClubFeed; kind: 'team' | 'match' | 'news' | 'standing' | 'album' }) {
+export function ClubContentList({ title, feed, kind, onItemPress }: { title: string; feed: ClubFeed; kind: 'team' | 'match' | 'news' | 'standing' | 'album'; onItemPress?: (item: ClubDocument) => void }) {
   const items = kind === 'match' ? sortedMatches(feed.items) : feed.items;
   const isGallery = kind === 'team' || kind === 'album';
   const [galleryStart, setGalleryStart] = useState<number | null>(null);
@@ -108,7 +108,7 @@ export function ClubContentList({ title, feed, kind }: { title: string; feed: Cl
       const detail = detailKeys.map((key) => item[key]).filter((v) => typeof v === 'string' || typeof v === 'number').join(' · ');
       const imageUrl = value(item, ['imageUrl', 'coverImageUrl', 'photoUrl']);
       const link = value(item, ['url', 'link']);
-      return <Pressable key={item.id} onPress={() => { if (link.startsWith('http')) void Linking.openURL(link); }} style={[styles.row, s.simpleRow]}>
+      return <Pressable key={item.id} accessibilityRole={onItemPress ? 'button' : undefined} onPress={() => { if (onItemPress) onItemPress(item); else if (link.startsWith('http')) void Linking.openURL(link); }} style={[styles.row, s.simpleRow]}>
         {imageUrl ? <Image source={{ uri: imageUrl }} style={s.newsPhoto} /> : null}
         <View style={{ flex: 1 }}><Text style={kind === 'news' ? s.newsTitle : s.standingName}>{titleText}</Text>{detail ? <Text style={s.simpleMeta}>{detail}</Text> : null}</View>
       </Pressable>;
@@ -123,8 +123,8 @@ const s = {
   divider: { height: 1, backgroundColor: C.line, marginVertical: 12 },
   empty: { color: C.muted, fontSize: 13, textAlign: 'center' as const, paddingVertical: 18 },
   gallery: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 10 },
-  tile: { width: '48%' as const, borderRadius: 7, overflow: 'hidden' as const, backgroundColor: '#111317', borderWidth: 1, borderColor: C.line },
-  photoFrame: { position: 'relative' as const, width: '100%' as const, height: 150, overflow: 'hidden' as const, backgroundColor: '#111317' },
+  tile: { width: '48%' as const, borderRadius: 7, overflow: 'hidden' as const, backgroundColor: C.white, borderWidth: 1, borderColor: C.line },
+  photoFrame: { position: 'relative' as const, width: '100%' as const, height: 150, overflow: 'hidden' as const, backgroundColor: C.white },
   photo: { width: '100%' as const, height: 150, backgroundColor: '#22252B' },
   photoPlaceholder: { alignItems: 'center' as const, justifyContent: 'center' as const },
   initials: { color: '#F0F0F2', fontSize: 30, fontWeight: '900' as const, letterSpacing: 2 },
@@ -132,7 +132,7 @@ const s = {
   tileTitle: { color: C.ink, fontSize: 13, fontWeight: '800' as const },
   uppercase: { textTransform: 'uppercase' as const, letterSpacing: 0.5 },
   tileMeta: { color: C.muted, fontSize: 11, marginTop: 4 },
-  match: { backgroundColor: '#111317', borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 13, marginBottom: 10 },
+  match: { backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 13, marginBottom: 10 },
   matchTop: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: 8 },
   competition: { flex: 1, color: C.muted, fontSize: 10, fontWeight: '800' as const, letterSpacing: 1 },
   status: { borderRadius: 5, paddingHorizontal: 7, paddingVertical: 4 },

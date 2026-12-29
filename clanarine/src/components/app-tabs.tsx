@@ -5,8 +5,10 @@ import { FrameSizeProvider } from 'expo-router/build/react-navigation/elements/u
 
 export default function AppTabs() {
   return <Tabs screenOptions={{
+    tabBarActiveTintColor: '#FFFFFF',
     headerShown: false,
     tabBarStyle: { backgroundColor: '#061A3A',
+      
       overflow: 'visible' },
   }}>
     <Tabs.Screen name="competitions" options={{ title: 'Takmičenja',

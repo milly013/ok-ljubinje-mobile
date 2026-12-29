@@ -11,8 +11,8 @@ export default function ClubScreen() {
     <Card style={{ backgroundColor: C.pale }}>
       <Text style={styles.section}>Odbojkaški klub Ljubinje</Text>
       <Text style={{ color: C.muted, lineHeight: 21, marginTop: 8 }}>Zvanični sadržaj kluba: ekipe, takmičenja, vijesti i fotografije.</Text>
-      <Text style={{ color: C.green, fontSize: 13, fontWeight: '700', marginTop: 10 }}>okljubinje.com</Text>
-      <Text onPress={() => void Linking.openURL('https://okljubinje.com')} style={{ color: C.green, textDecorationLine: 'underline', marginTop: 6 }}>Otvori zvaničnu stranicu</Text>
+      <Text style={{ color: C.onDark, fontSize: 13, fontWeight: '700', marginTop: 10 }}>okljubinje.com</Text>
+      <Text onPress={() => void Linking.openURL('https://okljubinje.com')} style={{ color: C.onDark, textDecorationLine: 'underline', marginTop: 6 }}>Otvori zvaničnu stranicu</Text>
     </Card>
     <ClubContentList title="Galerija" feed={albums} kind="album" />
     <ClubContentList title="Fotografije" feed={photos} kind="album" />
